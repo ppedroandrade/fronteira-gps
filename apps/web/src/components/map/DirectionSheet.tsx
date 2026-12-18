@@ -45,6 +45,7 @@ export function DirectionSheet({
           <DirButton testId="dir-to_brazil" onClick={() => onDirection("to_brazil")} flag="🇧🇷" label={t.toBrazil} accent="from-emerald-500 to-emerald-700" />
           <DirButton testId="dir-to_paraguay" onClick={() => onDirection("to_paraguay")} flag="🇵🇾" label={t.toParaguay} accent="from-red-500 to-blue-700" />
         </div>
+        <RealtimeChip />
         <p className="px-1 text-xs text-slate-500 dark:text-slate-400">{t.privacyNotice}</p>
       </div>
     );

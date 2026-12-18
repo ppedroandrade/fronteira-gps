@@ -36,7 +36,8 @@ const g = globalThis as unknown as {
 };
 
 export function graphFilePath(): string {
-  return path.resolve(process.cwd(), env().OSM_GRAPH_PATH);
+  // O arquivo é lido em tempo de execução; o comentário evita que o build rastreie o projeto inteiro.
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), env().OSM_GRAPH_PATH);
 }
 
 async function loadGraph(): Promise<LoadedGraph | null> {
