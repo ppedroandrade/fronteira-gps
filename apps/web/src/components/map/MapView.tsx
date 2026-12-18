@@ -497,7 +497,7 @@ function syncAll(map: MLMap, p: Props) {
     "fgps-accesses",
     fc(data.accesses.map((a) => point(a.entryPoint, { id: a.id, status: a.status, name: a.name }))),
   );
-  setData(map, "fgps-cameras", fc(data.cameras.map((c) => point(c.location, { id: c.id, name: c.name }))));
+  setData(map, "fgps-cameras", fc(data.cameras.flatMap((c) => (c.location ? [point(c.location, { id: c.id, name: c.name })] : []))));
   setData(map, "fgps-reports", fc(data.reports.map((r) => point(r.location, { id: r.id, type: r.type }))));
   setData(map, "fgps-origin", fc(p.origin && p.originIsManual ? [point(p.origin)] : []));
   setData(map, "fgps-user", fc(p.user ? [point(p.user.lngLat, p.user.heading !== null ? { heading: p.user.heading } : {})] : []));

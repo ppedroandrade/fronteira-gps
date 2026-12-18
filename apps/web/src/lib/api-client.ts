@@ -144,12 +144,27 @@ export interface PublicReport {
   expiresAt: string;
 }
 
+/** Câmera autorizada e habilitada; métricas agregadas (sem imagem, sem endereço do stream). */
 export interface PublicCamera {
   id: string;
   name: string;
-  location: LngLat;
-  operator: string;
-  status: "registered" | "active" | "inactive";
+  owner: string;
+  side: "BR" | "PY";
+  viewDescription: string | null;
+  location: LngLat | null;
+  lastObservationAt: string | null;
+  latest: {
+    windowStart: string;
+    windowEnd: string;
+    vehiclesToBrazil: number;
+    vehiclesToParaguay: number;
+    stoppedVehicles: number;
+    queueLengthM: number | null;
+    queueOccupancy: number | null;
+    quality: "estimated" | "simulated";
+    confidence: number;
+    frozen: boolean;
+  } | null;
 }
 
 export type TrafficLevel = "fluid" | "moderate" | "heavy" | "congested" | "blocked";

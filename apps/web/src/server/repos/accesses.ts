@@ -88,13 +88,14 @@ interface ObsRow {
   quality: QueueObservation["quality"];
   source: string;
   observed_at: string;
+  confidence: number | null;
 }
 
 /** Observação mais recente de cada acesso. */
 export async function latestObservations(): Promise<Map<string, QueueObservation>> {
   const rows = await query<ObsRow>(
     `SELECT DISTINCT ON (access_id) access_id, ST_AsGeoJSON(queue_end)::json AS queue_end, queue_end_bearing,
-       length_m, wait_minutes, crossing_minutes, quality, source, observed_at
+       length_m, wait_minutes, crossing_minutes, quality, source, observed_at, confidence
      FROM queue_observations ORDER BY access_id, observed_at DESC`,
   );
   return new Map(
@@ -110,6 +111,7 @@ export async function latestObservations(): Promise<Map<string, QueueObservation
         quality: r.quality,
         source: r.source,
         observedAt: r.observed_at,
+        confidence: r.confidence,
       },
     ]),
   );

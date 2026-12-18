@@ -9,3 +9,4 @@ export * from "./access";
 export * from "./compare";
 export * from "./osm";
 export * from "./reports";
+export * from "./cameras";

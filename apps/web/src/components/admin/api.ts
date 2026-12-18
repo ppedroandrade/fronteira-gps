@@ -7,6 +7,8 @@ export class AdminApiError extends Error {
     public code: string,
     message: string,
     public details: Array<{ path: string; message: string }> = [],
+    /** Detalhes brutos quando não são erros por campo (ex.: { reasons: [...] }). */
+    public raw: unknown = null,
   ) {
     super(message);
   }
@@ -48,6 +50,7 @@ export async function adminFetch<T = unknown>(
       err?.code ?? "http_error",
       err?.message ?? `Erro ${res.status}`,
       Array.isArray(err?.details) ? (err!.details as Array<{ path: string; message: string }>) : [],
+      err?.details ?? null,
     );
   }
   return body as T;

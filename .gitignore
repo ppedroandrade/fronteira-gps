@@ -14,3 +14,7 @@ test-results
 .DS_Store
 apps/web/public/vendor/
 next-env.d.ts
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

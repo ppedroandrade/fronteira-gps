@@ -102,5 +102,17 @@ services:
   #   restart: unless-stopped
   #   ports: ["127.0.0.1:6379:6379"]
 
+  # Serviço de visão. Só analisa câmeras AUTORIZADAS e habilitadas no painel para a chave abaixo.
+  vision:
+    profiles: ["vision"]
+    build: ./services/vision
+    depends_on: [web]
+    environment:
+      FRONTEIRA_API_URL: http://web:3000
+      FRONTEIRA_VISION_KEY: ${FRONTEIRA_VISION_KEY:-}
+      VISION_DETECTOR: ${VISION_DETECTOR:-motion}
+    read_only: true
+    restart: unless-stopped
+
 volumes:
   pgdata:

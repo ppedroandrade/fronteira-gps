@@ -66,6 +66,13 @@ Relatos são anônimos: guardamos apenas um hash diário (com sal) do cliente, p
 duplicados. Não há conta de usuário público, rastreamento de localização no servidor nem reconhecimento facial.
 A localização do usuário é usada só no navegador e enviada pontualmente para calcular a rota.
 
+## Câmeras (services/vision)
+
+Serviço Python separado. Busca na API só as câmeras autorizadas e habilitadas para sua chave, analisa os
+quadros em memória (detector por movimento ou YOLO), agrega por janela e envia para
+`/api/ingest/camera-observations`. A API grava a observação e, se a confiança permitir, gera uma observação
+de fila do acesso com qualidade `estimated`. Detalhes no ADR 0006 e em docs/CAMERAS.md.
+
 ## Escalabilidade (quando for preciso)
 
 - Rate limit em memória → Redis quando houver mais de uma instância (ADR 0004).

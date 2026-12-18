@@ -20,13 +20,15 @@ cadastrados por operadores locais, e deixa claro o que é dado **real, estimado,
   elas casam com a malha, gerenciar acessos e observações de fila, moderar relatos, trilha de auditoria.
 - **Relatos de usuários** anônimos (acidente, bloqueio, fila…), com expiração e votos. **Nunca alteram rotas
   sozinhos** — servem de alerta e de pista para o operador.
-- **API de ingestão** autenticada por chave, pronta para receber observações de fila/trânsito de fontes
-  futuras (câmeras autorizadas, IA), sempre com origem e qualidade registradas.
+- **Câmeras** (`services/vision` + painel "Câmeras"): cadastro de fontes com status de autorização, serviço de
+  visão (contagem por sentido, veículos parados, fila em metros; sem rostos nem placas) e ingestão com fonte e
+  confiança. Só analisa câmera **autorizada pelo dono** e habilitada no painel. Veja [docs/CAMERAS.md](docs/CAMERAS.md).
 - **Docker Compose**, **CI** (GitHub Actions: typecheck, testes, build, e2e com Playwright).
 
 ## Estrutura
 
 ```
+services/vision Serviço de visão em Python (câmeras autorizadas)
 packages/core   Domínio puro em TypeScript: geo, grafo, roteamento, restrições, acessos, qualidade dos dados
 apps/web        Next.js (App Router): interface pública, painel admin, API (route handlers), scripts, migrações
 data/osm        Malha OSM importada (não versionada)
@@ -76,6 +78,7 @@ pnpm typecheck
 pnpm --filter @fronteira/core test   # motor de rotas (unitários + propriedades), não precisa de banco
 pnpm --filter @fronteira/web test    # integração da API; precisa de PostGIS (TEST_DATABASE_URL)
 pnpm test:e2e                        # Playwright; precisa de navegadores (npx playwright install)
+cd services/vision && pip install -e .[dev] && pytest   # serviço de visão
 ```
 
 ## Regras do produto (não negociáveis)
@@ -95,7 +98,7 @@ pnpm test:e2e                        # Playwright; precisa de navegadores (npx p
 | Acessos da ponte | Coordenadas **aproximadas**, status `pending_validation`. Validar em campo e ativar no painel. |
 | Fila e tempo de travessia | **Sem fonte de dados.** A interface mostra "indisponível" e compara só o deslocamento. A API de ingestão já existe. |
 | Trânsito em tempo real | Indisponível (sem fonte autorizada). |
-| Câmeras | Só a estrutura (cadastro + ingestão). Nenhuma câmera cadastrada. |
+| Câmeras | Módulo pronto. 7 câmeras públicas cadastradas como **pendentes de autorização**: nenhuma permite captura sem autorização escrita do dono. |
 | Imagem Docker | `docker compose config` validado; o build da imagem não foi executado no ambiente do MVP. Roda no CI/máquina local. |
 
 Mais detalhes em [docs/EPICS.md](docs/EPICS.md) e [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).

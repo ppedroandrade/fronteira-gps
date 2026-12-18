@@ -18,6 +18,7 @@ const NAV = [
   { href: "/admin", label: "Restrições", match: (p: string) => p === "/admin" || p.startsWith("/admin/restricoes") },
   { href: "/admin/acessos", label: "Acessos", match: (p: string) => p.startsWith("/admin/acessos") },
   { href: "/admin/relatos", label: "Relatos", match: (p: string) => p.startsWith("/admin/relatos") },
+  { href: "/admin/cameras", label: "Câmeras", match: (p: string) => p.startsWith("/admin/cameras") },
   { href: "/admin/auditoria", label: "Auditoria", match: (p: string) => p.startsWith("/admin/auditoria"), adminOnly: true },
 ];
 

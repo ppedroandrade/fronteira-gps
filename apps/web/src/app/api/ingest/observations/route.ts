@@ -1,9 +1,9 @@
 import { queueObservationInputSchema } from "@fronteira/core";
 import { z } from "zod";
-import { hashApiKey } from "@/server/auth";
 import { ApiError, api, json, readJson } from "@/server/http";
 import { getAccess, addObservation } from "@/server/repos/accesses";
-import { addTrafficCondition, findDataSourceByKeyHash } from "@/server/repos/misc";
+import { requireDataSource } from "@/server/ingest-auth";
+import { addTrafficCondition } from "@/server/repos/misc";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +26,7 @@ const schema = z.discriminatedUnion("kind", [
  * parceiros). Autenticação: `Authorization: Bearer <chave da fonte>`.
  */
 export const POST = api("ingest.observations", async (req) => {
-  const auth = req.headers.get("authorization") ?? "";
-  const key = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  const source = key ? await findDataSourceByKeyHash(hashApiKey(key)) : null;
-  if (!source) throw new ApiError(401, "unauthorized", "Fonte de dados não autorizada");
+  const source = await requireDataSource(req);
   const body = schema.parse(await readJson(req, 100_000));
   if (body.kind === "queue") {
     if (!(await getAccess(body.accessId))) throw new ApiError(404, "not_found", "Acesso não encontrado");

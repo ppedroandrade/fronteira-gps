@@ -1,22 +1,6 @@
 import type { LngLat } from "@fronteira/core";
 import { query } from "../db";
 
-export interface PublicCamera {
-  id: string;
-  name: string;
-  location: LngLat;
-  operator: string;
-  status: "registered" | "active" | "inactive";
-}
-
-/** Câmeras cadastradas com autorização. A URL do stream nunca é exposta. */
-export async function listCameras(): Promise<PublicCamera[]> {
-  const rows = await query<{ id: string; name: string; loc: { coordinates: LngLat }; operator: string; status: PublicCamera["status"] }>(
-    `SELECT id, name, ST_AsGeoJSON(location)::json AS loc, operator, status FROM cameras WHERE status <> 'inactive'`,
-  );
-  return rows.map((r) => ({ id: r.id, name: r.name, location: r.loc.coordinates, operator: r.operator, status: r.status }));
-}
-
 export interface TrafficCondition {
   id: string;
   geometry: LngLat[];

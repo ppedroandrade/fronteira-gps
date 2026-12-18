@@ -12,7 +12,7 @@ Legenda: ✅ feito · 🟡 parcial · ⛔ bloqueado por dado/credencial externa 
 | E6 | Acessos da ponte e fim da fila | 🟡 ⛔ | Estrutura pronta. Coordenadas aproximadas, **pendentes de validação em campo**. |
 | E7 | Comparação de acessos e tempo total | 🟡 ⛔ | Funciona; sem fonte de fila a comparação usa só o deslocamento (avisado). |
 | E8 | Relatos colaborativos | ✅ | Anônimos, com expiração, votos e moderação; não alteram rotas. |
-| E9 | Ingestão para câmeras/IA | 🟡 | API com chave pronta. Nenhuma fonte autorizada cadastrada (ADR 0005). |
+| E9 | Câmeras e visão computacional | 🟡 ⛔ | Cadastro com autorização, serviço de visão e ingestão prontos e testados (vídeo simulado). 7 fontes pendentes de autorização do dono (docs/CAMERAS.md). |
 | E10 | Trânsito em tempo real | ⛔ | Sem fonte autorizada. Estrutura de `segment_conditions` pronta. |
 | E11 | Navegação curva a curva / voz | ⬜ | Fora do MVP (risco de distração; avaliar depois). |
 

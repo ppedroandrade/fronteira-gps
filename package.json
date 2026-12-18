@@ -18,6 +18,7 @@
     "db:seed:dev": "pnpm --filter @fronteira/web db:seed:dev",
     "admin:create": "pnpm --filter @fronteira/web admin:create",
     "osm:import": "pnpm --filter @fronteira/web osm:import",
-    "seed:e2e": "pnpm --filter @fronteira/web seed:e2e"
+    "seed:e2e": "pnpm --filter @fronteira/web seed:e2e",
+    "source:create": "pnpm --filter @fronteira/web source:create"
   }
 }

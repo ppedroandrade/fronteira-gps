@@ -10,7 +10,7 @@
 | Fila / tempo de espera | Ingestão autenticada ou operador | real/estimada com validade de 30 min | **Nenhuma fonte ativa** → "indisponível". |
 | Tempo de travessia | — | indisponível | Sem fonte. |
 | Trânsito por trecho | Ingestão (`segment_conditions`) | — | **Nenhuma fonte ativa**. |
-| Câmeras | Cadastro manual de fontes autorizadas | — | Nenhuma cadastrada. Não inventar nem raspar URLs. |
+| Câmeras | Serviço de visão sobre câmeras autorizadas | estimada, com confiança | 7 fontes cadastradas como pendentes de autorização; nenhuma em análise. Não raspar sem autorização escrita. |
 | Relatos | Usuários anônimos | relato (não verificado) | Expiram; não alteram rotas. |
 
 Tempos de deslocamento são **estimados** por tipo de via (sem trânsito real) e a interface diz isso.

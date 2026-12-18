@@ -16,7 +16,8 @@
     "admin:create": "tsx scripts/create-admin.ts",
     "osm:import": "tsx scripts/osm-import.ts",
     "seed:e2e": "tsx e2e/seed-e2e.ts",
-    "fixtures:grid": "tsx scripts/make-test-grid.ts test/fixtures/grid.osm.json"
+    "fixtures:grid": "tsx scripts/make-test-grid.ts test/fixtures/grid.osm.json",
+    "source:create": "tsx scripts/create-data-source.ts"
   },
   "dependencies": {
     "@fronteira/core": "workspace:*",

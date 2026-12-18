@@ -51,6 +51,22 @@ jobs:
         env:
           NEXT_PHASE: phase-production-build
 
+
+  vision:
+    name: Serviço de visão (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/vision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - name: Testes (vídeo simulado, cliente da API, privacidade)
+        run: pytest -q
+
   e2e:
     name: End-to-end (Playwright, malha simulada)
     runs-on: ubuntu-latest

@@ -1,0 +1,6 @@
+{
+  "countingLine": [[0.05, 0.55], [0.65, 0.55]],
+  "inDirection": "to_brazil",
+  "queueLane": [[0.80, 0.95], [0.72, 0.10]],
+  "queueLaneLengthM": 180
+}

@@ -1,5 +1,7 @@
 import { api, json } from "@/server/http";
-import { listCameras } from "@/server/repos/misc";
+import { listPublicCameras } from "@/server/repos/cameras";
 
 export const dynamic = "force-dynamic";
-export const GET = api("cameras", async () => json({ cameras: await listCameras() }));
+
+/** Câmeras habilitadas (autorizadas) e suas métricas agregadas. Nunca expõe o endereço do stream. */
+export const GET = api("cameras", async () => json({ cameras: await listPublicCameras() }));

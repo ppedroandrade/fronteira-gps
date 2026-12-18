@@ -1,3 +1,4 @@
+import { confidenceLevel } from "./cameras";
 import { z } from "zod";
 import type { LngLat } from "./geo";
 import { isValidLngLat } from "./geo";
@@ -69,6 +70,8 @@ export interface QueueObservation {
   quality: "real" | "estimated" | "simulated";
   source: string;
   observedAt: string;
+  /** Confiança numérica (0..1) informada pela fonte, quando houver (ex.: câmera). */
+  confidence?: number | null;
 }
 
 export const queueObservationInputSchema = z
@@ -117,7 +120,14 @@ export function queueValues(obs: QueueObservation | null, now: Date) {
           {
             value: v,
             quality: obs.quality,
-            confidence: obs.quality === "real" ? "high" : obs.quality === "estimated" ? "medium" : "low",
+            confidence:
+              obs.quality !== "simulated" && typeof obs.confidence === "number"
+                ? confidenceLevel(obs.confidence)
+                : obs.quality === "real"
+                  ? "high"
+                  : obs.quality === "estimated"
+                    ? "medium"
+                    : "low",
             updatedAt: obs.observedAt,
             source: obs.source,
           },
