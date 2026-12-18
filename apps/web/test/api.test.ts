@@ -302,3 +302,21 @@ describe("ingestão de fontes autorizadas", () => {
     expect(res.basis).toBe("total");
   });
 });
+
+describe("proteção de origem", () => {
+  it("aceita sec-fetch-site same-origin sem Origin e recusa cross-site", async () => {
+    const { POST } = await import("@/app/api/admin/logout/route");
+    const ok = new Request("http://localhost:3000/api/admin/logout", {
+      method: "POST",
+      headers: { host: "localhost:3000", "sec-fetch-site": "same-origin" },
+    });
+    expect((await POST(ok, undefined)).status).toBe(200);
+    const bad = new Request("http://localhost:3000/api/admin/logout", {
+      method: "POST",
+      headers: { host: "localhost:3000", "sec-fetch-site": "cross-site", origin: "http://localhost:3000" },
+    });
+    expect((await POST(bad, undefined)).status).toBe(403);
+    const none = new Request("http://localhost:3000/api/admin/logout", { method: "POST", headers: { host: "localhost:3000" } });
+    expect((await POST(none, undefined)).status).toBe(403);
+  });
+});

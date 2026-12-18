@@ -12,3 +12,5 @@ data/osm/*.json.gz
 playwright-report
 test-results
 .DS_Store
+apps/web/public/vendor/
+next-env.d.ts

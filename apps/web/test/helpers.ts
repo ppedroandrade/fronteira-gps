@@ -12,7 +12,7 @@ export function req(path: string, init: RequestInit & { json?: unknown; cookie?:
   return new Request(BASE + path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body });
 }
 
-export const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) });
+export const ctx = <T extends Record<string, string>>(params: T) => ({ params: Promise.resolve(params) });
 
 export async function createUser(email: string, password: string, role: "admin" | "editor") {
   const rows = await query<{ id: string }>(

@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, testes e build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: fronteira
+          POSTGRES_PASSWORD: fronteira
+          POSTGRES_DB: fronteira_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fronteira -d fronteira_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://fronteira:fronteira@localhost:5432/fronteira_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Testes do motor de rotas (unitários + propriedades)
+        run: pnpm --filter @fronteira/core test
+      - name: Testes de integração da API (PostGIS)
+        run: pnpm --filter @fronteira/web test
+      - name: Build
+        run: pnpm --filter @fronteira/web build
+        env:
+          NEXT_PHASE: phase-production-build
+
+  e2e:
+    name: End-to-end (Playwright, malha simulada)
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: fronteira
+          POSTGRES_PASSWORD: fronteira
+          POSTGRES_DB: fronteira_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fronteira -d fronteira_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://fronteira:fronteira@localhost:5432/fronteira_e2e
+      OSM_GRAPH_PATH: test/fixtures/grid.osm.json
+      OSM_GRAPH_KIND: simulated
+      SHOW_UNVALIDATED_ACCESSES: "false"
+      SESSION_SECRET: ci-e2e-session-secret-not-for-production-0123456789
+      E2E_ADMIN_EMAIL: e2e-admin@fronteira.test
+      E2E_ADMIN_PASSWORD: e2e-senha-forte-123
+      E2E_BASE_URL: http://localhost:3000
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - name: Instalar Chromium do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Gerar malha simulada
+        run: pnpm fixtures:grid
+      - name: Migrações e seed de e2e
+        run: |
+          pnpm db:migrate
+          pnpm seed:e2e
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PHASE: phase-production-build
+      - name: Subir aplicação
+        run: |
+          pnpm start > ../../next.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health > /dev/null; then echo "app pronta"; exit 0; fi
+            sleep 2
+          done
+          echo "app não respondeu"; cat ../../next.log; exit 1
+        env:
+          NODE_ENV: production
+      - name: Playwright
+        run: pnpm test:e2e
+      - name: Log da aplicação
+        if: failure()
+        run: cat ../../next.log || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

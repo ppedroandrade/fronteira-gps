@@ -101,8 +101,15 @@ export async function requireRole(req: Request, roles: Role[] = ["admin", "edito
 }
 
 export function assertSameOrigin(req: Request) {
-  const origin = req.headers.get("origin");
+  // Origin é a fonte principal; Referer cobre navegadores/configurações que o omitem.
+  const origin = req.headers.get("origin") ?? req.headers.get("referer");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    throw new ApiError(403, "bad_origin", "Origem não permitida");
+  }
+  // Cabeçalho definido pelo navegador (não forjável por páginas de terceiros).
+  if (fetchSite === "same-origin" && !req.headers.get("origin")) return;
   if (!origin || !host) throw new ApiError(403, "bad_origin", "Origem ausente");
   try {
     if (new URL(origin).host !== host) throw new ApiError(403, "bad_origin", "Origem não permitida");

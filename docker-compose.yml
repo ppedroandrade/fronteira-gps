@@ -1,0 +1,106 @@
+# Fronteira GPS — ambiente local completo.
+#   cp .env.example .env   (preencha SESSION_SECRET)
+#   docker compose up -d --build
+#   docker compose --profile tools run --rm osm-import     # baixa a malha do OSM
+#   docker compose --profile tools run --rm seed           # acessos pendentes de validação
+#   docker compose --profile tools run --rm tools pnpm admin:create --email voce@exemplo.com
+name: fronteira-gps
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-fronteira}:${POSTGRES_PASSWORD:-fronteira}@db:5432/${POSTGRES_DB:-fronteira}
+  OSM_GRAPH_PATH: /data/osm/region.json
+
+x-tools-build: &tools-build
+  context: .
+  dockerfile: apps/web/Dockerfile
+  target: tools
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fronteira}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fronteira}
+      POSTGRES_DB: ${POSTGRES_DB:-fronteira}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build: *tools-build
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_MAP_STYLE_LIGHT: ${NEXT_PUBLIC_MAP_STYLE_LIGHT:-}
+        NEXT_PUBLIC_MAP_STYLE_DARK: ${NEXT_PUBLIC_MAP_STYLE_DARK:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *app-env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data/osm:/data/osm:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Importação da malha viária (Overpass/OSM). Grava em ./data/osm.
+  osm-import:
+    profiles: ["tools"]
+    build: *tools-build
+    environment:
+      <<: *app-env
+      OVERPASS_URL: ${OVERPASS_URL:-https://overpass-api.de/api/interpreter}
+    volumes:
+      - ./data/osm:/data/osm
+    command: ["pnpm", "osm:import"]
+
+  # Seed de desenvolvimento: só acessos PENDENTES de validação (sem dados fictícios).
+  seed:
+    profiles: ["tools"]
+    build: *tools-build
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["pnpm", "db:seed:dev"]
+
+  # Utilitário genérico (ex.: criar usuário do painel).
+  tools:
+    profiles: ["tools"]
+    build: *tools-build
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+  # Futuro: cache e processamento em tempo real (rate limit distribuído, filas, pub/sub).
+  # redis:
+  #   image: redis:7-alpine
+  #   restart: unless-stopped
+  #   ports: ["127.0.0.1:6379:6379"]
+
+volumes:
+  pgdata:
